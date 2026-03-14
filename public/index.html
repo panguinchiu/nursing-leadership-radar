@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>呼叫家護師 — 領導人雷達圖</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lavender: #C3A6D8;
+    --lavender-light: #E8D5F5;
+    --lavender-pale: #F3EAF9;
+    --sky: #A8C8E8;
+    --sky-light: #D0E4F5;
+    --sky-pale: #EAF2FA;
+    --mint: #B5D8CC;
+    --mint-light: #D5EDE5;
+    --rose: #E8B4C8;
+    --rose-light: #F5D5E3;
+    --peach: #F0C8A8;
+    --peach-light: #F8E0CC;
+    --lilac: #B8B0D8;
+    --lilac-light: #D8D0F0;
+    --white: #FEFCFF;
+    --text: #4A3F5C;
+    --text-light: #7B6F8E;
+    --card-shadow: 0 8px 32px rgba(160,140,190,0.15);
+    --card-shadow-hover: 0 12px 40px rgba(160,140,190,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans TC','Quicksand',sans-serif;
+    background: linear-gradient(145deg, var(--lavender-pale) 0%, var(--sky-pale) 35%, var(--white) 65%, var(--rose-light) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Blobs */
+  body::before, body::after {
+    content:''; position:fixed; border-radius:50%; opacity:0.12; pointer-events:none; z-index:0;
+  }
+  body::before {
+    width:400px; height:400px;
+    background: radial-gradient(circle, var(--lavender), transparent);
+    top:-100px; right:-100px;
+    animation: floatBlob 20s ease-in-out infinite;
+  }
+  body::after {
+    width:350px; height:350px;
+    background: radial-gradient(circle, var(--sky), transparent);
+    bottom:-80px; left:-80px;
+    animation: floatBlob 25s ease-in-out infinite reverse;
+  }
+  @keyframes floatBlob {
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%{ transform:translate(30px,-20px) scale(1.05); }
+    66%{ transform:translate(-20px,15px) scale(0.95); }
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    display: flex; align-items:center; justify-content:space-between;
+    padding: 16px 24px;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(195,166,216,0.15);
+  }
+  .nav-logo {
+    font-size: 1em; font-weight:700;
+    background: linear-gradient(135deg, var(--lavender), var(--sky));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  /* ─── Side Drawer ─── */
+  .drawer-tab {
+    position: fixed; right:0; top:50%; transform:translateY(-50%);
+    z-index: 110; cursor:pointer;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(195,166,216,0.2);
+    border-right: none;
+    border-radius: 14px 0 0 14px;
+    padding: 14px 10px;
+    display: flex; flex-direction:column; align-items:center; gap:6px;
+    transition: background 0.2s;
+    box-shadow: -4px 0 16px rgba(160,140,190,0.1);
+  }
+  .drawer-tab:hover { background: rgba(195,166,216,0.2); }
+  .drawer-tab .tab-icon { font-size:18px; }
+  .drawer-tab .tab-label {
+    font-size:10px; font-weight:600; color:var(--text-light);
+    writing-mode: vertical-rl; letter-spacing:1px;
+  }
+
+  .drawer {
+    position: fixed; right:0; top:0; bottom:0; z-index:109;
+    width:240px;
+    background: rgba(248,244,255,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-left: 1px solid rgba(195,166,216,0.2);
+    box-shadow: -8px 0 32px rgba(160,140,190,0.15);
+    display: flex; flex-direction:column; padding:80px 20px 40px;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.23,1,0.32,1);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-title {
+    font-size:11px; font-weight:700; color:var(--text-light);
+    letter-spacing:1.5px; margin-bottom:16px; padding-left:4px;
+  }
+  .drawer a {
+    display:flex; align-items:center; gap:12px;
+    padding:14px 16px; border-radius:16px;
+    text-decoration:none; color:var(--text);
+    font-size:0.95em; font-weight:600;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(195,166,216,0.15);
+    transition: all 0.2s ease;
+    margin-bottom:10px;
+  }
+  .drawer a:hover { background:rgba(195,166,216,0.25); transform:translateX(-3px); }
+  .drawer a .d-icon {
+    width:36px; height:36px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;
+  }
+  .drawer a .d-sub { font-size:11px; font-weight:300; color:var(--text-light); margin-top:2px; display:block; }
+  .drawer-close {
+    position:absolute; top:20px; right:16px;
+    background:rgba(195,166,216,0.15); border:none; border-radius:50%;
+    width:32px; height:32px; font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .drawer-close:hover { background:rgba(195,166,216,0.3); }
+
+  /* ─── CONTAINER ─── */
+  .container {
+    max-width:800px; margin:0 auto;
+    padding: 100px 24px 60px;
+    position:relative; z-index:1;
+  }
+
+  /* ─── INTRO SCREEN ─── */
+  .intro-screen {
+    animation: fadeInUp 0.8s ease;
+  }
+  .intro-hero {
+    text-align:center; margin-bottom:36px;
+  }
+  .header-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background: linear-gradient(135deg, var(--lavender-light), var(--sky-light));
+    padding:8px 20px; border-radius:30px;
+    font-size:13px; font-weight:500; color:var(--text-light);
+    margin-bottom:20px; letter-spacing:1px;
+  }
+  .header-badge .pulse {
+    width:8px; height:8px; background:var(--rose); border-radius:50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.5; transform:scale(1.4); }
+  }
+  h1 { font-size:2.4em; font-weight:900; background:linear-gradient(135deg,var(--lavender) 0%,var(--sky) 50%,var(--rose) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.3; margin-bottom:12px; }
+  .subtitle { font-size:1em; color:var(--text-light); font-weight:300; line-height:1.6; }
+
+  .intro-card {
+    background: rgba(255,255,255,0.7);
+    border-radius:28px; padding:32px 28px;
+    backdrop-filter:blur(12px);
+    box-shadow:var(--card-shadow);
+    border:1px solid rgba(195,166,216,0.12);
+    margin-bottom:24px;
+  }
+  .intro-card h3 { font-size:1.05em; font-weight:700; margin-bottom:20px; color:var(--text); display:flex; align-items:center; gap:8px; }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-field { display:flex; flex-direction:column; gap:6px; }
+  .form-field label { font-size:13px; font-weight:500; color:var(--text-light); }
+  .form-field input, .form-field select {
+    padding:12px 16px; border-radius:14px;
+    border:1.5px solid rgba(195,166,216,0.25);
+    background:rgba(255,255,255,0.8);
+    font-family:inherit; font-size:15px; color:var(--text);
+    transition:border-color 0.2s, box-shadow 0.2s;
+    outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .form-field input:focus, .form-field select:focus {
+    border-color:var(--lavender);
+    box-shadow:0 0 0 3px rgba(195,166,216,0.15);
+  }
+  .form-optional { font-size:11px; color:var(--text-light); opacity:0.7; margin-top:12px; text-align:center; }
+
+  .intro-info {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px;
+  }
+  .info-chip {
+    background:rgba(255,255,255,0.6); border-radius:16px; padding:16px 12px;
+    text-align:center; border:1px solid rgba(195,166,216,0.12);
+  }
+  .info-chip .chip-icon { font-size:24px; margin-bottom:6px; }
+  .info-chip .chip-val { font-size:1.2em; font-weight:700; color:var(--lavender); }
+  .info-chip .chip-label { font-size:11px; color:var(--text-light); margin-top:2px; }
+
+  .start-btn {
+    width:100%; background:linear-gradient(135deg,var(--lavender),var(--sky));
+    color:white; border:none; padding:18px; border-radius:50px;
+    font-size:1.1em; font-weight:700; font-family:inherit; cursor:pointer;
+    box-shadow:0 8px 28px rgba(168,136,200,0.35);
+    transition:all 0.3s ease; letter-spacing:1px;
+  }
+  .start-btn:hover { transform:translateY(-3px); box-shadow:0 12px 36px rgba(168,136,200,0.45); }
+
+  /* ─── QUIZ ─── */
+  .progress-wrap {
+    background:rgba(255,255,255,0.6); border-radius:20px; padding:20px 28px;
+    margin-bottom:32px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);
+    border:1px solid rgba(195,166,216,0.15);
+  }
+  .progress-info { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:14px; color:var(--text-light); }
+  .progress-bar { height:8px; background:var(--lavender-pale); border-radius:10px; overflow:hidden; }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg,var(--lavender),var(--sky),var(--rose));
+    border-radius:10px; transition:width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    background-size:200% 100%; animation:shimmer 3s ease infinite;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  .dimension-section {
+    background:rgba(255,255,255,0.7); border-radius:24px; padding:32px 28px;
+    margin-bottom:24px; backdrop-filter:blur(12px); box-shadow:var(--card-shadow);
+    border:1px solid rgba(195,166,216,0.12);
+    animation:fadeInUp 0.6s ease; transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dimension-section:hover { box-shadow:var(--card-shadow-hover); }
+
+  .dim-header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+  .dim-icon { width:48px; height:48px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .dim-icon.vision  { background:linear-gradient(135deg,var(--lavender-light),var(--lavender)); }
+  .dim-icon.decisive{ background:linear-gradient(135deg,var(--sky-light),var(--sky)); }
+  .dim-icon.comm    { background:linear-gradient(135deg,var(--mint-light),var(--mint)); }
+  .dim-icon.empathy { background:linear-gradient(135deg,var(--rose-light),var(--rose)); }
+  .dim-icon.exec    { background:linear-gradient(135deg,var(--peach-light),var(--peach)); }
+  .dim-icon.inspire { background:linear-gradient(135deg,var(--lilac-light),var(--lilac)); }
+  .dim-title { font-size:1.15em; font-weight:700; }
+  .dim-subtitle { font-size:0.82em; color:var(--text-light); font-weight:300; margin-top:2px; }
+
+  .question { margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(195,166,216,0.1); }
+  .question:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .q-text { font-size:0.95em; line-height:1.6; margin-bottom:14px; font-weight:400; }
+  .q-number { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:8px; background:var(--lavender-pale); font-size:12px; font-weight:600; color:var(--lavender); margin-right:8px; flex-shrink:0; }
+
+  .likert { display:flex; gap:8px; flex-wrap:wrap; }
+  .likert label { flex:1; min-width:54px; text-align:center; cursor:pointer; }
+  .likert input { display:none; }
+  .likert .btn { display:block; padding:10px 6px; border-radius:14px; font-size:13px; font-weight:500; background:var(--lavender-pale); color:var(--text-light); transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); border:2px solid transparent; line-height:1.3; }
+  .likert .btn .score { font-size:18px; font-weight:700; display:block; margin-bottom:2px; }
+  .likert input:checked + .btn { background:linear-gradient(135deg,var(--lavender),var(--sky)); color:white; transform:scale(1.05); border-color:rgba(255,255,255,0.4); box-shadow:0 4px 16px rgba(168,136,200,0.35); }
+  .likert .btn:hover { background:var(--lavender-light); transform:scale(1.03); }
+  .likert input:checked + .btn:hover { background:linear-gradient(135deg,var(--lavender),var(--sky)); }
+
+  .submit-wrap { text-align:center; margin-top:36px; }
+  .submit-btn { background:linear-gradient(135deg,var(--lavender),var(--sky)); color:white; border:none; padding:16px 56px; border-radius:50px; font-size:1.1em; font-weight:700; font-family:inherit; cursor:pointer; box-shadow:0 8px 28px rgba(168,136,200,0.35); transition:all 0.3s ease; letter-spacing:1px; }
+  .submit-btn:hover { transform:translateY(-3px); box-shadow:0 12px 36px rgba(168,136,200,0.45); }
+  .submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+  /* ─── RESULT ─── */
+  .result-section { display:none; animation:fadeInUp 0.8s ease; }
+  .result-section.show { display:block; }
+
+  .radar-card {
+    background:rgba(255,255,255,0.85); border-radius:28px; padding:36px 28px;
+    margin-bottom:28px; backdrop-filter:blur(12px); box-shadow:var(--card-shadow);
+    border:1px solid rgba(195,166,216,0.12); text-align:center;
+  }
+  .radar-card h2 { font-size:1.5em; font-weight:700; margin-bottom:8px; }
+  .radar-card .result-sub { font-size:0.9em; color:var(--text-light); margin-bottom:28px; }
+  canvas#radarChart { max-width:500px; margin:0 auto; display:block; }
+
+  .type-card {
+    background:rgba(255,255,255,0.85); border-radius:28px; padding:36px 32px;
+    margin-bottom:28px; backdrop-filter:blur(12px); box-shadow:var(--card-shadow);
+    border:1px solid rgba(195,166,216,0.12); text-align:center;
+  }
+  .type-emoji { font-size:56px; margin-bottom:16px; }
+  .type-name { font-size:1.6em; font-weight:900; background:linear-gradient(135deg,var(--lavender),var(--sky)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:8px; }
+  .type-en { font-family:'Quicksand',sans-serif; font-size:0.9em; color:var(--text-light); font-weight:500; margin-bottom:16px; letter-spacing:2px; }
+  .type-desc { font-size:0.95em; line-height:1.8; color:var(--text); max-width:520px; margin:0 auto; font-weight:300; }
+
+  .scores-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+  .score-item { background:rgba(255,255,255,0.6); border-radius:16px; padding:16px; border:1px solid rgba(195,166,216,0.1); }
+  .score-item .score-label { font-size:0.82em; color:var(--text-light); margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .score-item .score-bar-bg { height:6px; background:var(--lavender-pale); border-radius:6px; overflow:hidden; margin-bottom:4px; }
+  .score-item .score-bar-fill { height:100%; border-radius:6px; transition:width 1.2s cubic-bezier(0.34,1.56,0.64,1); }
+  .score-item .score-val { font-size:1.3em; font-weight:700; }
+
+  .save-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(181,216,204,0.3); border:1px solid rgba(181,216,204,0.5);
+    padding:8px 18px; border-radius:30px; font-size:13px; color:#4A7A6A;
+    margin-bottom:16px;
+  }
+
+  /* Role model card */
+  .role-card {
+    background:rgba(255,255,255,0.8); border-radius:24px; padding:24px 28px;
+    margin-top:20px; border:1px solid rgba(195,166,216,0.15);
+    display:flex; align-items:flex-start; gap:16px; text-align:left;
+  }
+  .role-avatar {
+    width:56px; height:56px; border-radius:18px; flex-shrink:0;
+    background:linear-gradient(135deg,var(--lavender-light),var(--sky-light));
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+  }
+  .role-info .role-name-zh { font-size:1.05em; font-weight:800; color:var(--text); }
+  .role-info .role-name-en { font-size:11px; color:var(--text-light); letter-spacing:1px; margin-top:2px; font-family:'Quicksand',sans-serif; }
+  .role-info .role-desc { font-size:0.85em; color:var(--text-light); line-height:1.7; margin-top:8px; font-weight:300; }
+
+  /* Comm tips card */
+  .comm-card {
+    background:rgba(255,255,255,0.8); border-radius:24px; padding:24px 28px;
+    margin-top:16px; border:1px solid rgba(195,166,216,0.15); text-align:left;
+  }
+  .comm-card-title {
+    font-size:0.95em; font-weight:700; color:var(--text); margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .comm-tip {
+    display:flex; align-items:flex-start; gap:10px;
+    padding:10px 0; border-bottom:1px solid rgba(195,166,216,0.1);
+    font-size:0.88em; line-height:1.65; color:var(--text); font-weight:300;
+  }
+  .comm-tip:last-child { border-bottom:none; padding-bottom:0; }
+  .comm-tip-dot {
+    width:22px; height:22px; border-radius:8px; flex-shrink:0;
+    background:linear-gradient(135deg,var(--lavender-light),var(--lavender));
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; color:white; margin-top:1px;
+  }
+
+  .restart-btn { background:transparent; border:2px solid var(--lavender); color:var(--lavender); padding:12px 40px; border-radius:50px; font-size:1em; font-weight:600; font-family:inherit; cursor:pointer; margin-top:20px; transition:all 0.3s ease; }
+  .restart-btn:hover { background:var(--lavender); color:white; }
+
+  .footer { text-align:center; margin-top:40px; font-size:12px; color:var(--text-light); opacity:0.6; }
+
+  @keyframes fadeInDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeInUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+
+  @media (max-width:600px) {
+    .container { padding:88px 16px 40px; }
+    h1 { font-size:1.8em; }
+    .form-grid { grid-template-columns:1fr; }
+    .intro-info { grid-template-columns:1fr 1fr 1fr; }
+    .likert { gap:6px; }
+    .likert label { min-width:48px; }
+    .likert .btn { padding:8px 4px; font-size:12px; }
+    .likert .btn .score { font-size:16px; }
+    .scores-grid { grid-template-columns:1fr; }
+    canvas#radarChart { max-width:320px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<div class="nav">
+  <div class="nav-logo">🩺 呼叫家護師</div>
+</div>
+
+<!-- ─── SIDE DRAWER TAB ─── -->
+<div class="drawer-tab" onclick="toggleDrawer()" title="管理後台">
+  <span class="tab-icon">📊</span>
+  <span class="tab-label">管理後台</span>
+</div>
+
+<!-- ─── SIDE DRAWER ─── -->
+<div class="drawer" id="sideDrawer">
+  <button class="drawer-close" onclick="toggleDrawer()">×</button>
+  <div class="drawer-title">管理者工具</div>
+  <a href="/admin" target="_blank">
+    <div class="d-icon" style="background:linear-gradient(135deg,#D0E4F5,#A8C8E8)">📊</div>
+    <div><span>管理後台</span><span class="d-sub">查看所有受試者結果</span></div>
+  </a>
+</div>
+
+<div class="container">
+
+  <!-- ─── INTRO ─── -->
+  <div id="introSection" class="intro-screen">
+    <div class="intro-hero">
+      <div class="header-badge"><span class="pulse"></span> 護理領導力測評</div>
+      <h1>🩺 呼叫家護師<br>領導人雷達圖</h1>
+      <p class="subtitle">回答 24 道題目，探索你的護理領導特質組合<br>找到屬於你的領導人類型</p>
+    </div>
+
+    <div class="intro-info">
+      <div class="info-chip"><div class="chip-icon">📝</div><div class="chip-val">24</div><div class="chip-label">道題目</div></div>
+      <div class="info-chip"><div class="chip-icon">⏱️</div><div class="chip-val">5</div><div class="chip-label">分鐘完成</div></div>
+      <div class="info-chip"><div class="chip-icon">🌟</div><div class="chip-val">6</div><div class="chip-label">種領導類型</div></div>
+    </div>
+
+    <div class="intro-card">
+      <h3>✏️ 填寫基本資料 <span style="font-size:0.75em;font-weight:300;color:var(--text-light)">（選填）</span></h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>姓名</label>
+          <input type="text" id="inputName" placeholder="您的姓名">
+        </div>
+        <div class="form-field">
+          <label>服務單位</label>
+          <input type="text" id="inputUnit" placeholder="服務單位">
+        </div>
+        <div class="form-field" style="grid-column:1/-1">
+          <label>職稱</label>
+          <select id="inputRole">
+            <option value="">— 請選擇 —</option>
+            <option>護理師</option>
+            <option>資深護理師</option>
+            <option>護理長</option>
+            <option>副護理長</option>
+            <option>督導</option>
+            <option>護理部主任</option>
+            <option>所長</option>
+            <option>院長</option>
+            <option>其他</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-optional">* 資料僅供統計分析，不作其他用途</p>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">開始測評 →</button>
+  </div>
+
+  <!-- ─── QUIZ ─── -->
+  <div id="quizSection" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressText">已完成 0 / 24 題</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="quizBody"></div>
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submitBtn" disabled onclick="showResult()">✨ 查看我的領導雷達圖</button>
+    </div>
+  </div>
+
+  <!-- ─── RESULT ─── -->
+  <div class="result-section" id="resultSection">
+    <div class="radar-card">
+      <h2>📊 你的領導特質雷達圖</h2>
+      <p class="result-sub">六大維度一覽你的領導力樣貌</p>
+      <canvas id="radarChart" width="500" height="500"></canvas>
+    </div>
+
+    <div class="type-card">
+<div class="type-emoji" id="typeEmoji"></div>
+      <div class="type-name" id="typeName"></div>
+      <div class="type-en" id="typeEn"></div>
+      <p class="type-desc" id="typeDesc"></p>
+      <div class="scores-grid" id="scoresGrid"></div>
+
+      <!-- Role model -->
+      <div class="role-card" id="roleCard">
+        <div class="role-avatar" id="roleIcon"></div>
+        <div class="role-info">
+          <div class="role-name-zh" id="roleName"></div>
+          <div class="role-name-en" id="roleEn2"></div>
+          <div class="role-desc" id="roleDesc"></div>
+        </div>
+      </div>
+
+      <!-- Comm tips -->
+      <div class="comm-card" id="commCard">
+        <div class="comm-card-title">💬 <span id="commTitle"></span></div>
+        <div id="commTipsList"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="restart-btn" onclick="restart()">🔄 重新測驗</button>
+    </div>
+  </div>
+
+  <div id="about" class="footer">「呼叫家護師」領導人特質測評 · 僅供參考與自我覺察使用</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── Side Drawer ───
+function toggleDrawer() {
+  document.getElementById('sideDrawer').classList.toggle('open');
+}
+
+// ─── Data ───
+const dimensions = [
+  { key:'vision',   title:'願景力',  subtitle:'Vision — 看見未來方向的能力',           icon:'🔭', iconClass:'vision',   color:'#C3A6D8', colorLight:'#E8D5F5',
+    questions:['我能清楚描繪團隊未來的照護發展方向','面對醫療環境變化時，我會主動思考新的機會與改善方案','我經常鼓勵團隊挑戰現有的照護流程，嘗試更好的做法','我能將抽象的照護目標轉化為具體可執行的計畫'] },
+  { key:'decisive', title:'決斷力',  subtitle:'Decisiveness — 果斷判斷的能力',         icon:'⚡', iconClass:'decisive', color:'#A8C8E8', colorLight:'#D0E4F5',
+    questions:['在臨床資訊不完整時，我仍能做出有效的護理判斷','一旦設定照護目標，我會堅定不移地推動到底','面對不同意見時，我能沉著分析並做出最終護理決策','在緊急醫療狀況下，我能保持冷靜並迅速回應'] },
+  { key:'comm',     title:'溝通力',  subtitle:'Communication — 表達與傾聽的能力',     icon:'💬', iconClass:'comm',     color:'#B5D8CC', colorLight:'#D5EDE5',
+    questions:['我能清楚有條理地向醫療團隊及病患家屬表達想法','我善於傾聽同仁和病患的不同聲音，並給予回應','我能根據不同對象（醫師、護理師、家屬）調整溝通方式','在跨科會議中，我能有效引導討論並促成共識'] },
+  { key:'empathy',  title:'同理心',  subtitle:'Empathy — 理解與關懷的能力',           icon:'💗', iconClass:'empathy',  color:'#E8B4C8', colorLight:'#F5D5E3',
+    questions:['我能敏銳察覺護理同仁的情緒與壓力狀態','遇到團隊衝突時，我會先試著理解對方的立場與難處','我重視每位護理同仁的職涯發展與個人需求','我願意花時間了解同仁在工作和生活上的困難與挑戰'] },
+  { key:'exec',     title:'執行力',  subtitle:'Execution — 計畫推進與紀律的能力',     icon:'📋', iconClass:'exec',     color:'#F0C8A8', colorLight:'#F8E0CC',
+    questions:['我會制定明確的工作計畫、排程與責任分工','我對照護品質有高標準，並以身作則落實','我能有效追蹤護理任務進度，確保如期完成','我做事有條理、有組織，注重每一個照護細節'] },
+  { key:'inspire',  title:'激勵力',  subtitle:'Inspiration — 鼓舞與帶動團隊的能力',  icon:'🌟', iconClass:'inspire',  color:'#B8B0D8', colorLight:'#D8D0F0',
+    questions:['我能激發護理同仁對工作的熱情與使命感','我經常主動肯定與讚賞同仁的辛勞與表現','遇到高壓狀況時，我能為團隊注入信心與正向能量','我樂於授權同仁，讓每個人都有發揮專業的空間'] }
+];
+
+const leaderTypes = [
+  {
+    keys:['vision','inspire'], emoji:'🌈', name:'遠見護航者', en:'VISIONARY NAVIGATOR',
+    desc:'你擅長描繪護理團隊的願景藍圖，並以滿滿的正能量帶領大家前進。你能在日常繁忙的照護工作中，讓同仁看見更遠的意義與方向，是團隊中的精神領袖與方向舵手。',
+    roleIcon:'🕯️', roleName:'南丁格爾', roleEn:'Florence Nightingale',
+    roleDesc:'近代護理之母，用一盞提燈點亮無數生命，更以願景與使命感重新定義了護理這份職業的意義。',
+    commTitle:'溝通關鍵：用故事傳遞願景',
+    commTips:[
+      '開口前先問「我們為什麼做這件事？」讓同仁感受意義感再談做法',
+      '說話時多用「想像一下…」引領大家看見未來的樣貌',
+      '把抽象目標轉化成一個具體的故事或案例，更能打動人心',
+      '定期舉辦短暫的「願景對話」，讓每個人說出自己對團隊未來的期待'
+    ]
+  },
+  {
+    keys:['decisive','exec'], emoji:'🛡️', name:'臨床指揮官', en:'CLINICAL COMMANDER',
+    desc:'你果斷、高效且紀律嚴明，是團隊在緊急時刻最信任的存在。無論是急救現場還是繁忙的護理站，你總能冷靜判斷、快速行動，確保每一項照護任務精準到位。',
+    roleIcon:'🚀', roleName:'東尼·史塔克（鋼鐵人）', roleEn:'Tony Stark — Iron Man',
+    roleDesc:'擁有超強執行力與判斷力，在最混亂的情況下仍能快速決策、掌控全局，是眾人在危機時刻最信任的核心。',
+    commTitle:'溝通關鍵：清晰直接，快速定錨',
+    commTips:[
+      '緊急時刻說三件事：「是什麼」「誰負責」「何時完成」，避免模糊地帶',
+      '給指令時直接說結論，再補充原因，而非長篇鋪陳後才說重點',
+      '定期給予明確的績效回饋，讓同仁知道自己站在哪個位置',
+      '適時練習「放慢一秒」，在高壓決策前深呼吸，避免讓果斷變成衝動'
+    ]
+  },
+  {
+    keys:['empathy','inspire'], emoji:'🌱', name:'暖心教練', en:'NURTURING COACH',
+    desc:'你以溫暖的同理心陪伴每一位同仁成長，善於發掘並激勵他人的潛能。在你的帶領下，團隊成員感到被理解、被重視，願意主動學習與突破，是最佳的人才培育者。',
+    roleIcon:'🎙️', roleName:'歐普拉·溫芙蕾', roleEn:'Oprah Winfrey',
+    roleDesc:'全球最具影響力的媒體人，以真誠傾聽與同理心連結每一個人的故事，讓對方感覺被看見，進而激發出內在的力量。',
+    commTitle:'溝通關鍵：先傾聽，再引導',
+    commTips:[
+      '給建議前先問「你覺得怎樣最好？」讓對方先思考，你再補充',
+      '用「我注意到你…」替代「你應該…」，從觀察出發而非評判',
+      '每次一對一談話結束前，問對方「這次談話對你有幫助嗎？」',
+      '適度分享自己的脆弱與挑戰，讓同仁感受到你也是真實的人'
+    ]
+  },
+  {
+    keys:['comm','empathy'], emoji:'🤝', name:'團隊協調者', en:'TEAM FACILITATOR',
+    desc:'你是團隊中的潤滑劑與橋樑，善於傾聽各方聲音、化解衝突。不論是醫護溝通還是家屬應對，你總能找到共識，營造和諧且高效的合作氛圍，讓大家願意攜手前行。',
+    roleIcon:'🌐', roleName:'巴拉克·歐巴馬', roleEn:'Barack Obama',
+    roleDesc:'以出色的傾聽力與橋接能力著稱，能讓不同立場的人感受到被尊重，進而找到共識——這正是協調者最珍貴的領導資產。',
+    commTitle:'溝通關鍵：找共同點，說「我們」',
+    commTips:[
+      '開會時先讓每個人說一句自己的想法，再歸納共同點，建立心理安全感',
+      '發生衝突時先說「我理解兩邊的考量…」，再提出第三條路',
+      '多用「我們」代替「你們」，強調共同目標而非對立立場',
+      '每次協調後，確認每個人都清楚下一步是什麼，避免「開完會沒結論」'
+    ]
+  },
+  {
+    keys:['exec','decisive'], emoji:'🎯', name:'務實實踐家', en:'PRAGMATIC EXECUTOR',
+    desc:'你目標明確、做事有條理，是把計畫化為成果的行動派。護理品質指標、任務排程、細節管理都是你的強項，團隊在你的帶領下總能穩穩地交出漂亮的成績單。',
+    roleIcon:'⚙️', roleName:'提姆·庫克', roleEn:'Tim Cook — Apple CEO',
+    roleDesc:'以精準的執行力與系統化管理聞名，善於將宏大目標拆解為可執行的步驟，確保每個細節都能到位，是高效領導的最佳典範。',
+    commTitle:'溝通關鍵：條列重點，明確三要素',
+    commTips:[
+      '分配任務時說清楚三件事：責任人、期限、驗收標準',
+      '說話重點條列，有數據說數據，讓溝通精準有效率',
+      '定期用「進度確認」代替「隨機抽查」，讓同仁有安全感而非壓力',
+      '練習肯定過程而非只看結果，讓努力被看見，不只是成果'
+    ]
+  },
+  {
+    keys:['vision','comm'], emoji:'🦋', name:'變革推動者', en:'CHANGE CATALYST',
+    desc:'你不只看見改變的必要，更擅長用清晰的溝通讓團隊理解並擁抱改變。推動新照護模式、引進新流程時，你總能讓同仁從抗拒轉為支持，是護理創新的關鍵推手。',
+    roleIcon:'⚡', roleName:'鄧布利多校長', roleEn:'Albus Dumbledore — Harry Potter',
+    roleDesc:'智慧、遠見與溝通力集於一身，從不強迫他人接受改變，而是引導對方自己看見改變的必要性——這正是變革推動者最高境界的領導藝術。',
+    commTitle:'溝通關鍵：先說「為什麼」，再說「怎麼做」',
+    commTips:[
+      '推動改變前先問：「如果不改變，三個月後我們的照護會怎樣？」',
+      '用提問引發反思，而非直接告訴答案，讓同仁自己產生改變的動力',
+      '找出改變中的「早期支持者」，讓他們幫你傳遞訊息給觀望的人',
+      '每次推新措施後，公開慶祝第一個小成功，建立改變的正向循環'
+    ]
+  }
+];
+
+// ─── Build Quiz ───
+function buildQuiz() {
+  const body = document.getElementById('quizBody');
+  let qNum = 0, html = '';
+  dimensions.forEach((dim, di) => {
+    html += `<div class="dimension-section" style="animation-delay:${di*0.08}s">
+      <div class="dim-header">
+        <div class="dim-icon ${dim.iconClass}">${dim.icon}</div>
+        <div><div class="dim-title">${dim.title}</div><div class="dim-subtitle">${dim.subtitle}</div></div>
+      </div>`;
+    dim.questions.forEach((q, qi) => {
+      qNum++;
+      const name = `q_${dim.key}_${qi}`;
+      html += `<div class="question">
+        <div class="q-text"><span class="q-number">${qNum}</span>${q}</div>
+        <div class="likert">
+          ${[1,2,3,4,5].map(v => `<label>
+            <input type="radio" name="${name}" value="${v}" onchange="updateProgress()">
+            <span class="btn"><span class="score">${v}</span>${['非常不同意','不同意','普通','同意','非常同意'][v-1]}</span>
+          </label>`).join('')}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  body.innerHTML = html;
+}
+
+function startQuiz() {
+  document.getElementById('introSection').style.display = 'none';
+  document.getElementById('quizSection').style.display = 'block';
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goIntro() {
+  document.getElementById('resultSection').classList.remove('show');
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('introSection').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const answered = document.querySelectorAll('#quizBody input[type=radio]:checked').length;
+  const pct = Math.round((answered / 24) * 100);
+  document.getElementById('progressText').textContent = `已完成 ${answered} / 24 題`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+  document.getElementById('submitBtn').disabled = answered < 24;
+}
+
+function calcScores() {
+  const scores = {}, answers = {};
+  dimensions.forEach(dim => {
+    let sum = 0;
+    dim.questions.forEach((_, qi) => {
+      const sel = document.querySelector(`input[name="q_${dim.key}_${qi}"]:checked`);
+      const val = sel ? parseInt(sel.value) : 0;
+      sum += val;
+      answers[`q_${dim.key}_${qi}`] = val;
+    });
+    scores[dim.key] = sum;
+  });
+  return { scores, answers };
+}
+
+function determineType(scores) {
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const top2 = [sorted[0][0], sorted[1][0]];
+  let best = leaderTypes[0], bestMatch = 0;
+  leaderTypes.forEach(t => {
+    const match = t.keys.filter(k => top2.includes(k)).length;
+    if (match > bestMatch) { bestMatch = match; best = t; }
+  });
+  if (bestMatch === 0) {
+    const fallback = leaderTypes.find(t => t.keys.includes(sorted[0][0]));
+    if (fallback) best = fallback;
+  }
+  return best;
+}
+
+function drawRadar(scores) {
+  const existing = Chart.getChart('radarChart');
+  if (existing) existing.destroy();
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: dimensions.map(d => d.title),
+      datasets: [{ label:'你的分數', data: dimensions.map(d => scores[d.key]),
+        backgroundColor:'rgba(195,166,216,0.18)', borderColor:'rgba(195,166,216,0.8)', borderWidth:2.5,
+        pointBackgroundColor: dimensions.map(d => d.color), pointBorderColor:'#fff',
+        pointBorderWidth:2, pointRadius:6, pointHoverRadius:8, fill:true }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      scales: { r: { min:4, max:20, ticks:{ stepSize:4, font:{size:11,family:'Quicksand'}, color:'#B8A8C8', backdropColor:'transparent' },
+        grid:{ color:'rgba(195,166,216,0.15)', lineWidth:1.5 }, angleLines:{ color:'rgba(195,166,216,0.18)', lineWidth:1 },
+        pointLabels:{ font:{size:14,weight:'700',family:'Noto Sans TC'}, color:'#4A3F5C', padding:16 } } },
+      plugins: { legend:{display:false}, tooltip:{ backgroundColor:'rgba(74,63,92,0.9)',
+        titleFont:{family:'Noto Sans TC',size:13}, bodyFont:{family:'Quicksand',size:13},
+        padding:12, cornerRadius:12, callbacks:{ label: ctx => ` ${ctx.raw} / 20 分` } } },
+      animation:{ duration:1200, easing:'easeOutQuart' }
+    }
+  });
+}
+
+async function showResult() {
+  const { scores, answers } = calcScores();
+  const type = determineType(scores);
+
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('resultSection').classList.add('show');
+
+  drawRadar(scores);
+  document.getElementById('typeEmoji').textContent = type.emoji;
+  document.getElementById('typeName').textContent = type.name;
+  document.getElementById('typeEn').textContent = type.en;
+  document.getElementById('typeDesc').textContent = type.desc;
+
+  // Role model
+  document.getElementById('roleIcon').textContent = type.roleIcon;
+  document.getElementById('roleName').textContent = '你像是 — ' + type.roleName;
+  document.getElementById('roleEn2').textContent = type.roleEn;
+  document.getElementById('roleDesc').textContent = type.roleDesc;
+
+  // Comm tips
+  document.getElementById('commTitle').textContent = type.commTitle;
+  document.getElementById('commTipsList').innerHTML = type.commTips.map((tip, i) =>
+    `<div class="comm-tip"><div class="comm-tip-dot">${i+1}</div><span>${tip}</span></div>`
+  ).join('');
+
+  document.getElementById('scoresGrid').innerHTML = dimensions.map(d => {
+    const s = scores[d.key];
+    const pct = ((s - 4) / 16 * 100).toFixed(0);
+    return `<div class="score-item">
+      <div class="score-label">${d.icon} ${d.title}</div>
+      <div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${d.color}"></div></div>
+      <div class="score-val" style="color:${d.color}">${s}<span style="font-size:0.6em;font-weight:400;color:#7B6F8E"> / 20</span></div>
+    </div>`;
+  }).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Save to server
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('inputName').value,
+        unit: document.getElementById('inputUnit').value,
+        role: document.getElementById('inputRole').value,
+        scores, type: { name: type.name, en: type.en, emoji: type.emoji }, answers
+      })
+    });
+    // result saved silently
+  } catch(e) { console.warn('無法儲存結果:', e); }
+}
+
+function restart() {
+  document.getElementById('resultSection').classList.remove('show');
+  document.getElementById('introSection').style.display = 'block';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputUnit').value = '';
+  document.getElementById('inputRole').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
